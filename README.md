@@ -1,6 +1,7 @@
 # P2 - Utilisez les bases de Python pour l'analyse de marché
 
 A scraper focused on the website booktoscrape.com, it scrapes every categories of the websites, and search for a next page if it exists. The script download every images and sort them by their categories, same for the book data extracted 
+
 This repository is a clean, updated version of [this one](https://github.com/MaximeJB/ScrapingBooks). For commit history, please refer to the original repository.
 
 ![image du logo](bookstore.png
