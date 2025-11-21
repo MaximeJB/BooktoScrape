@@ -6,7 +6,11 @@ import csv
 base_url = "https://books.toscrape.com/"
 
 def scrape_categories():
-    #Récupère uniquement les liens des catégories réelles, en ignorant 'books"
+    """
+    Scrape all book categories from the homepage.
+    
+    Returns:
+        list: List of tuples (category_name, category_url)"""
     print("Début de la recherche des catégories...")
 
     all_categories_links = []
@@ -17,7 +21,7 @@ def scrape_categories():
         categories = soup.find("div", class_="side_categories")
         links_categories = categories.find_all("a")
 
-        for categories_title in links_categories[1:]:  # Ignorer le premier lien (books)
+        for categories_title in links_categories[1:]:  
             concatenation_url = base_url + categories_title["href"]
             all_categories_links.append((categories_title.text.strip(), concatenation_url))
 
@@ -25,13 +29,18 @@ def scrape_categories():
     return all_categories_links
 
 def download_image(image_url, book_title, category_name):
-    "Télécharge l'image d'un livre"
-    print(f"Tentative de téléchargement de l'image pour : {book_title}")  # Print verificatif de la fontion
+    """Télécharge et sauvegarde l'image de couverture d'un livre.
+    
+    Args:
+        image_url (str): URL complète de l'image.
+        book_title (str): Titre du livre pour nommer le fichier.
+        category_name (str): Nom de la catégorie pour organiser les dossiers."""
+    print(f"Tentative de téléchargement de l'image pour : {book_title}")  
 
     image_directory = category_name + "/book_images"
     os.makedirs(image_directory, exist_ok=True)
 
-     # Nettoyage manuel des caractères spéciaux
+     
     clean_title = book_title.replace(":", "_").replace("#", "_").replace("/", "_")
     clean_title = clean_title.replace("\\", "_").replace("*", "_").replace("?", "_")
     clean_title = clean_title.replace("\"", "_").replace("<", "_").replace(">", "_").replace("|", "_")
@@ -47,7 +56,15 @@ def download_image(image_url, book_title, category_name):
         print(f"Erreur de téléchargement de l'image pour {book_title}. URL : {image_url}")
 
 def book_data_scraper(url_product):
-    #Récupère les informations détaillées d'un livre
+    """Extrait les informations détaillées d'un livre depuis sa page produit.
+    
+    Args:
+        url_product (str): URL complète de la page produit.
+    
+    Returns:
+        dict or None: Dictionnaire avec upc, prix, disponibilité, description, 
+            catégorie, note et image_url. None si erreur.
+    """
     print(f"Récupération des informations du livre : {url_product}")
 
     response = requests.get(url_product)
@@ -55,7 +72,6 @@ def book_data_scraper(url_product):
         soup = BeautifulSoup(response.text, 'html.parser')
         
         try:
-            # Extraction des informations de base
             product_details = soup.find_all("td")
             if not product_details:
                 print(f"Aucune information trouvée pour le livre : {url_product}")
@@ -70,7 +86,7 @@ def book_data_scraper(url_product):
             product_description = soup.find_all("p")[3].text
             category = soup.find_all("a")[3].text
             
-            # Extraction de la note de review
+            
             rating_data = soup.find("p", class_="star-rating")
             if not rating_data:
                 print(f"Aucune note de review trouvée pour le livre : {url_product}")
@@ -109,7 +125,15 @@ def book_data_scraper(url_product):
         return None
 
 def scraper(base_url, category_name):
-    #Scrape tous les livres d'une catégorie
+    """Scrape tous les livres d'une catégorie avec pagination et sauvegarde en CSV.
+    
+    Args:
+        base_url (str): URL de la première page de la catégorie.
+        category_name (str): Nom de la catégorie pour l'organisation des fichiers.
+    
+    Returns:
+        list[dict]: Liste des informations de tous les livres scrapés.
+    """
     print(f"Exploration de la catégorie : {base_url}")
 
     all_books = []
@@ -137,7 +161,7 @@ def scraper(base_url, category_name):
                 if book_info is None:
                     book_info = {}
                 
-                #formatage du dictionnaires qui nous interessera dans le csv
+                #a retirer a mettre dans book_data_scraper 
                 book_data = {
                     "titre": title, 
                     "prix": book.find('p', class_='price_color').text, 
@@ -169,7 +193,6 @@ def scraper(base_url, category_name):
         folder = os.makedirs(category_name, exist_ok=True)
   
 
-    # Créer un fichier CSV par catégorie
     csv_filename = f"{category_name.replace('/', '_')}.csv"
     with open(category_name + "/" + csv_filename, 'w', newline='', encoding='utf-8-sig') as csvfile:
         fieldnames = [
@@ -186,30 +209,20 @@ def scraper(base_url, category_name):
         'image_url'
         ]
         
-        #délimiteur
+        
         writer = csv.DictWriter(csvfile, fieldnames=fieldnames, delimiter='|')
-
-         
         writer.writerow({field: f" {field} " for field in fieldnames})
-    
-    
         separator_dict = {field: "-" * 20 for field in fieldnames}
         writer.writerow(separator_dict)
 
         for book_data in all_books:
-        
             cleaned_book_data = {key: value.replace("Â", "") if isinstance(value, str) else value 
                            for key, value in book_data.items()}
-        
             formatted_data = {key: f" {value} " for key, value in cleaned_book_data.items()}
-        
             writer.writerow(formatted_data)
-      
     return all_books
     
     
-
-# Exécution principale
 print("Démarrage du scraping")
 livres_categories_links = scrape_categories()
 
