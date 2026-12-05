@@ -1,22 +1,19 @@
 # P2 - Utilisez les bases de Python pour l'analyse de marché
 
-A scraper focused on the website booktoscrape.com, it scrapes every categories of the websites, and search for a next page if it exists. The script download every images and sort them by their categories, same for the book data extracted 
+A scraper focused on the website books.toscrape.com. It scrapes every category of the website and searches for a next page if it exists. The script downloads every image and sorts them by their categories, same for the book data extracted. 
 
 This repository is a clean, updated version of [this one](https://github.com/MaximeJB/ScrapingBooks). For commit history, please refer to the original repository.
 
-![image du logo](bookstore.png
- "Logo Title Text 1")
-
-Create virtual environment. 
+Create a virtual environment. 
 ```
 python -m venv venv
 ```
 Activate venv (the virtual environment)
 
 ```
-.\Scripts\activate.bat
+venv\Scripts\activate.bat
 ```
-Import the libraries 
+Install the libraries 
 ``` 
 pip install -r requirements.txt
  ```
@@ -26,7 +23,7 @@ Run the project
 ```
 python run_scraper.py
 ```
-Ulterior research idea : 
+Future research idea: 
 Visual representation of the data 
 
 
