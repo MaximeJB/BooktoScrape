@@ -2,7 +2,7 @@
 
 A scraper focused on the website books.toscrape.com. It scrapes every category of the website and searches for a next page if it exists. The script downloads every image and sorts them by their categories, same for the book data extracted. 
 
-This repository is a clean, updated version of [this one](https://github.com/MaximeJB/ScrapingBooks). For commit history, please refer to the original repository.
+This repository is a clean, updated version of an earlier one, ScrapingBooks.
 
 Create a virtual environment. 
 ```
